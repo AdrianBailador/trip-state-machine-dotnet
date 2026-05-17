@@ -1,0 +1,45 @@
+@host = http://localhost:5082
+@riderId = 00000000-0000-0000-0000-000000000001
+
+### 1. Request a trip
+# @name createTrip
+POST {{host}}/trips
+Content-Type: application/json
+
+{ "riderId": "{{riderId}}" }
+
+### 2. Assign a driver (use tripId from response above)
+@tripId = {{createTrip.response.body.tripId}}
+POST {{host}}/trips/{{tripId}}/assign
+Content-Type: application/json
+
+{ "driverId": "driver-001" }
+
+### 3. Driver en route
+POST {{host}}/trips/{{tripId}}/en-route
+
+### 4. Trip started
+POST {{host}}/trips/{{tripId}}/start
+
+### 5. Trip completed
+POST {{host}}/trips/{{tripId}}/complete
+Content-Type: application/json
+
+{ "fareAmount": 14.50 }
+
+### 6. Get trip status
+GET {{host}}/trips/{{tripId}}
+
+### --- Error flows ---
+
+### Cancel a trip
+POST {{host}}/trips/{{tripId}}/cancel
+Content-Type: application/json
+
+{ "reason": "Rider cancelled", "cancelledBy": "rider" }
+
+### Illegal transition (Requested → Completed) — returns 409
+POST {{host}}/trips/{{tripId}}/complete
+Content-Type: application/json
+
+{ "fareAmount": 14.50 }
